@@ -83,7 +83,13 @@
   #mute{width:36px;height:36px;border-radius:50%;background:none;font-size:20px;padding:0}
   #vol{width:88px;height:28px;margin:0;accent-color:var(--rosa-fuerte);cursor:pointer}
 
-  @media (prefers-reduced-motion:reduce){#pagina,#lluvia,.capa{transition:none}#deco span,.adorno{animation:none}}
+  /* Corazones al decir que sí y al tocar la pantalla */
+  .corazon{position:fixed;bottom:-40px;z-index:11;pointer-events:none;animation:s-sube linear forwards}
+  @keyframes s-sube{to{transform:translateY(-115vh) rotate(20deg);opacity:0}}
+  .toque{position:fixed;z-index:11;pointer-events:none;font-size:22px;transform:translate(-50%,-50%);animation:s-toque .9s ease-out forwards}
+  @keyframes s-toque{to{transform:translate(-50%,-150%) scale(1.3);opacity:0}}
+
+  @media (prefers-reduced-motion:reduce){#pagina,#lluvia,.capa{transition:none}#deco span,.adorno{animation:none}.corazon,.toque{display:none}}
 </style>
 </head>
 <body>
@@ -114,8 +120,8 @@ const PLAYLIST = "https://open.spotify.com/embed/playlist/7aWm5oDmGTSpRVvqx0L4WP
      sinAudio: true  -> esa página no tiene audio propio: sigue la última música (o holabelen si aún no ha sonado nada)
      silencio: true  -> esa página se queda en silencio (útil para escuchar la playlist de Spotify) */
 const PAGINAS = [
-  { id: "holabelen", titulo: "Hola, Belén", texto: "Hay algo que quiero contarte. Tómate un momento, son unas pocas páginas.", boton: "Empezar" },
-  { id: "desdequenosconocimos", titulo: "Desde que nos conocimos", texto: "No eh parado de pensar en ti eres lo mejor que me ha pasado este 2026, cada mañana que me despierto pienso en ti hasta el anocheser eres mi razón para seguir yendo a clases aunque me sienta mal o sin ganas de ir 🩷" },
+  { id: "holabelen", titulo: "Hola, Belén", extras: [ { archivo: "chill", x: 18, y: 50, w: 190, rot: -6, anim: "flota", movil: false } ], texto: "Hay algo que quiero contarte. Tómate un momento, son unas pocas páginas.", boton: "Empezar" },
+  { id: "desdequenosconocimos", titulo: "Desde que nos conocimos", extras: [ { archivo: "uh", x: 82, y: 52, w: 180, rot: 6, anim: "balanceo", movil: false } ], texto: "No eh parado de pensar en ti eres lo mejor que me ha pasado este 2026, cada mañana que me despierto pienso en ti hasta el anocheser eres mi razón para seguir yendo a clases aunque me sienta mal o sin ganas de ir 🩷" },
   { id: "quemegustadeti", titulo: "Lo que me gusta de ti y Siento por ti",
     principal: { w: 210, rot: -4 },   // sticker de arriba: ancho, giro y borde (borde:false lo quita). Usa principal:false para ocultarlo
     extras: [
@@ -125,9 +131,9 @@ const PAGINAS = [
       { archivo: "quemegustadeti-4", x: 87, y: 86, w: 150, rot: 6,  anim: "late",     movil: { x: 86, y: 95, w: 70 } }
     ],
     texto: "Mira, sé que soy malo expresándome 🥀, pero son cositas que me gustaría cambiar 🩷. Sé que es raro y tal vez no entiendas lo que intento expresarte. Bueno, me gustas. No hay algo en específico que me guste de ti; me gusta todo, me gusta tu forma de pensar, ser cada vez que te sonrojas, cada vez que te trabas, cada vez que actúas como si algo te molestara y luego te sonrojaras. Eso me gusta de ti, me gusta todo, me gusta cada mínimo detalle tuyo; para mí eres perfecta sin cambiar nada o cuando cambias algo, y eso es lo que me mata, no poder expresarme correctamente. ♥️" },
-  { id: "quemegustadeti2", titulo: "Lo que me gusta de ti y Siento por ti (Parte 2)", texto: "Tambien por que tienes buenos gustos, porque me gusta tu forma de pensar, tu forma de ver a las personas, tu forma unica de ser, tu humor ♥️" },
-  { id: "eresespecialporque", titulo: "Eres especial porque", texto: "Siento que me comprendes, tenemos los mismos gustos, eres como si fueras mi mejor amiga, mi mayor debilidad, eres como la madera antes que el diamante (espero la captes 😭🤞), eres mi 5201314, eres mi d4, eres como el gambito de dama me encantas 🩷, eres mi defensa francesa, eres como eres mi mayor rival, mi mayor inspiración a cambiar como soy para un bien 🩷" },
-  { id: "noteolvidoporque", titulo: "No te olvido porque", texto: "Siempre me la paso pensando en ti, de día, tarde, noche, y simplemente no te puedo borrar de mi mente; aun más, por lo que haga, es inútil ver cómo cada esfuerzo por tener 5 minutos de soledad mental no se concluye, ya que tú quedaste tanto en mi corazón como en mi mente. ♥️✌️" },
+  { id: "quemegustadeti2", titulo: "Lo que me gusta de ti y Siento por ti (Parte 2)", extras: [ { archivo: "jeje", x: 20, y: 52, w: 180, rot: -5, anim: "flota", movil: false } ], texto: "Tambien por que tienes buenos gustos, porque me gusta tu forma de pensar, tu forma de ver a las personas, tu forma unica de ser, tu humor ♥️" },
+  { id: "eresespecialporque", titulo: "Eres especial porque", extras: [ { archivo: "modopeak", x: 82, y: 50, w: 190, rot: 5, anim: "late", movil: false } ], texto: "Siento que me comprendes, tenemos los mismos gustos, eres como si fueras mi mejor amiga, mi mayor debilidad, eres como la madera antes que el diamante (espero la captes 😭🤞), eres mi 5201314, eres mi d4, eres como el gambito de dama me encantas 🩷, eres mi defensa francesa, eres como eres mi mayor rival, mi mayor inspiración a cambiar como soy para un bien 🩷" },
+  { id: "noteolvidoporque", titulo: "No te olvido porque", extras: [ { archivo: "never", x: 18, y: 52, w: 180, rot: -6, anim: "balanceo", movil: false } ], texto: "Siempre me la paso pensando en ti, de día, tarde, noche, y simplemente no te puedo borrar de mi mente; aun más, por lo que haga, es inútil ver cómo cada esfuerzo por tener 5 minutos de soledad mental no se concluye, ya que tú quedaste tanto en mi corazón como en mi mente. ♥️✌️" },
   { id: "playlist", titulo: "Hice algo para ti", texto: "Una playlist con canciones que me recuerdan a ti. Dale play y escúchala un ratito. 🩷", playlist: true, silencio: true },
   { id: "poreso", titulo: "Por eso", texto: "que siento por ti cada día se vuelve más especial, y la verdad, no quiero seguir guardándomelo.", lluvia: true }   // la lluvia de "TE AMO" empieza aquí
 ];
@@ -156,7 +162,14 @@ const INICIO_TEXTO = "Volver al inicio";   // texto del botón que regresa a la 
 const PORTADA = { titulo: "Tienes un mensaje", boton: "Abrir 💌" };
 
 // Extras y sticker principal cuando responde (opcional)
-const SI_EXTRAS = [], NO_EXTRAS = [];
+const SI_EXTRAS = [
+  { archivo: "modopeak", x: 20, y: 50, w: 180, rot: -6, anim: "late",    movil: { x: 14, y: 90, w: 80 } },
+  { archivo: "jeje",     x: 80, y: 50, w: 180, rot: 6,  anim: "flota",   movil: { x: 86, y: 90, w: 80 } }
+];
+const NO_EXTRAS = [
+  { archivo: "sad",   x: 20, y: 50, w: 180, rot: -5, anim: "flota", movil: { x: 14, y: 90, w: 80 } },
+  { archivo: "chill", x: 80, y: 50, w: 180, rot: 5,  anim: "late",  movil: { x: 86, y: 90, w: 80 } }
+];
 const SI_PRINCIPAL = {}, NO_PRINCIPAL = {};
 
 const RESPUESTA_SI = "Te amo mucho mi amor 🩷";
@@ -326,6 +339,36 @@ function transicion(fn, animar = true){
   setTimeout(() => { fn(); capas.forEach(c => c.classList.remove('sale')); window.scrollTo(0, 0); }, 450);
 }
 
+/* ---------- Detalles: corazones y precarga ---------- */
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function corazones(){                  // lluvia de corazones cuando dice que sí
+  if (sinMovimiento) return;
+  const emojis = ['💖', '💗', '💕', '🌸', '💘', '🩷'];
+  for (let k = 0; k < 44; k++) {
+    const c = el('div', 'corazon', emojis[k % emojis.length]);
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.fontSize = (20 + Math.random() * 28) + 'px';
+    c.style.animationDuration = (3 + Math.random() * 3.5) + 's';
+    c.style.animationDelay = (Math.random() * 1.5) + 's';
+    c.addEventListener('animationend', () => c.remove());
+    document.body.appendChild(c);
+  }
+}
+document.addEventListener('pointerdown', e => {   // un corazoncito donde toque
+  if (sinMovimiento || e.target.closest('button, input, textarea, iframe, a')) return;
+  const t = el('div', 'toque', ['💗', '🩷', '✨', '🌸'][Math.floor(Math.random() * 4)]);
+  t.style.left = e.clientX + 'px'; t.style.top = e.clientY + 'px';
+  t.addEventListener('animationend', () => t.remove());
+  document.body.appendChild(t);
+});
+let precarga = [];                     // deja listos el sticker y el audio de la página que sigue
+function precargar(i){
+  precarga = [];
+  const n = PAGINAS[i + 1] || null, id = n ? n.id : PREGUNTA.id;
+  precarga.push(imagen(id));
+  if (!n || (!n.silencio && !n.sinAudio)) { const a = new Audio(); a.preload = 'auto'; a.src = 'audio/' + id + '.mp3'; precarga.push(a); }
+}
+
 /* ---------- Páginas ---------- */
 function portada(){
   cont.innerHTML = '';
@@ -353,14 +396,12 @@ function mostrar(i, animar = true){
       const fila = el('div', 'fila'), sig = el('button', 'boton', p.boton || 'Siguiente');
       sig.onclick = () => ir(i + 1);
       fila.appendChild(sig); cont.appendChild(fila);
-      if (i > 0) {
-        const pie = el('div', 'pie');
-        const at = el('button', 'atras', 'Atrás'); at.onclick = () => ir(i - 1);
-        const ini = el('button', 'atras', INICIO_TEXTO); ini.onclick = () => ir(0);
-        pie.append(at, ini); cont.appendChild(pie);
-      }
+      if (i > 0) { const at = el('button', 'atras', 'Atrás'); at.onclick = () => ir(i - 1); cont.appendChild(at); }
       sonar(p.silencio ? null : (p.sinAudio ? CONTINUAR : p.id));
       if (p.lluvia) iniciarLluvia();
+    } else if (respondio) {
+      pantallaRespuesta();               // ya respondió: se le muestra su respuesta, no se vuelve a preguntar
+      return;
     } else {
       cont.appendChild(sticker(PREGUNTA.id, PREGUNTA.principal));
       pintarCapa(PREGUNTA.extras);
@@ -370,32 +411,36 @@ function mostrar(i, animar = true){
       bSi.onclick = () => responder(true);
       bNo.onclick = () => responder(false);
       fila.append(bSi, bNo); cont.appendChild(fila);
-      const pie = el('div', 'pie'), ini = el('button', 'atras', INICIO_TEXTO);
-      ini.onclick = () => ir(0); pie.appendChild(ini); cont.appendChild(pie);
       sonar(PREGUNTA.id);
       iniciarLluvia();
     }
     cont.appendChild(puntos(i));
+    precargar(i);
   }, animar);
 }
-function ir(i){ if (!respondio) mostrar(i); }
+function ir(i){ mostrar(i); }
 
 /* ---------- Respuesta + mensaje extra ---------- */
+let extraListo = false, textoFin = '';
 function responder(esSi){
   if (respondio) return;
   respondio = true; miRespuesta = esSi;
+  if (esSi) corazones();
   cont.querySelectorAll('button').forEach(b => b.disabled = true);
   const hora = new Date().toLocaleString('es-MX');
   enviarDiscord(esSi ? `💖 **Belén respondió que SÍ** 💖\n${hora}` : `💔 **Belén respondió que NO**\n${hora}`);
+  transicion(pantallaRespuesta);
+}
+// Pantalla de después de responder (también es la que ve si regresa al inicio y vuelve a llegar)
+function pantallaRespuesta(){
+  const esSi = miRespuesta;
+  cont.innerHTML = '';
+  cont.appendChild(sticker(esSi ? 'sinovia' : 'nonovia', esSi ? SI_PRINCIPAL : NO_PRINCIPAL));   // stickers/sinovia.png o stickers/nonovia.png
+  pintarCapa(esSi ? SI_EXTRAS : NO_EXTRAS);
+  cont.appendChild(el('p', 'texto', esSi ? RESPUESTA_SI : RESPUESTA_NO));
+  sonar(esSi ? 'si' : 'no');
 
-  transicion(() => {
-    cont.innerHTML = '';
-    const id = esSi ? 'si' : 'no';
-    cont.appendChild(sticker(esSi ? 'sinovia' : 'nonovia', esSi ? SI_PRINCIPAL : NO_PRINCIPAL));   // stickers/sinovia.png o stickers/nonovia.png
-    pintarCapa(esSi ? SI_EXTRAS : NO_EXTRAS);
-    cont.appendChild(el('p', 'texto', esSi ? RESPUESTA_SI : RESPUESTA_NO));
-    sonar(id);
-
+  if (!extraListo) {
     const ex = el('div', 'extra');
     ex.appendChild(el('label', '', EXTRA_TITULO));
     const ta = document.createElement('textarea');
@@ -413,14 +458,17 @@ function responder(esSi){
     omit.onclick = () => fin(EXTRA_FIN);
     fila.append(env, omit); ex.appendChild(fila);
     cont.appendChild(ex);
-  });
+  } else {
+    cont.appendChild(el('p', 'texto', textoFin));
+  }
+  // Botón para regresar al inicio (solo aparece aquí, al final)
+  const pie = el('div', 'pie'), ini = el('button', 'atras', INICIO_TEXTO);
+  ini.onclick = () => mostrar(0);
+  pie.appendChild(ini); cont.appendChild(pie);
 }
 function fin(texto){
-  transicion(() => {
-    cont.innerHTML = '';
-    cont.appendChild(sticker(miRespuesta ? 'sinovia' : 'nonovia', miRespuesta ? SI_PRINCIPAL : NO_PRINCIPAL));
-    cont.appendChild(el('p', 'texto', texto));
-  });
+  extraListo = true; textoFin = texto;
+  transicion(pantallaRespuesta);
 }
 async function enviarDiscord(contenido){
   const cuerpo = JSON.stringify({ username: "Carta para Belén", content: contenido.slice(0, 1900), allowed_mentions: { parse: [] } });
