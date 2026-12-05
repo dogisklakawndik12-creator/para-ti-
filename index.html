@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Belén</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#fff6fa; --rosa:#ff9ec7; --rosa-fuerte:#d6457f; --lavanda:#e3dbff; --menta:#d5f3e6; --durazno:#ffe5d0;
+    --texto:#4a2a45; --serif:'Cormorant Garamond',Georgia,serif; --mano:'Caveat','Segoe Script',cursive;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--papel);color:var(--texto);font-family:var(--serif)}
+  button,textarea{font:inherit}
+  button{cursor:pointer;border:0}
+
+  #fondo{position:fixed;inset:0;z-index:0;background:
+    radial-gradient(circle at 12% 18%,#ffd6e8 0,transparent 42%),
+    radial-gradient(circle at 88% 12%,var(--lavanda) 0,transparent 44%),
+    radial-gradient(circle at 85% 88%,var(--menta) 0,transparent 42%),
+    radial-gradient(circle at 10% 88%,var(--durazno) 0,transparent 42%),var(--papel)}
+  #deco span{position:fixed;z-index:0;font-size:26px;opacity:.55;animation:flota 7s ease-in-out infinite;pointer-events:none}
+  @keyframes flota{50%{transform:translateY(-12px) rotate(8deg)}}
+  #lluvia{position:fixed;inset:0;width:100%;height:100%;z-index:1;opacity:0;transition:opacity 3s ease;pointer-events:none}
+  #lluvia.on{opacity:1}
+
+  #escena{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+  #pagina{width:100%;max-width:540px;text-align:center;padding:30px 24px 22px;background:rgba(255,255,255,.72);border:2px solid rgba(255,158,199,.45);border-radius:30px;box-shadow:0 14px 40px rgba(214,69,127,.16);backdrop-filter:blur(4px);transition:opacity .45s ease,transform .45s ease}
+  #pagina.sale{opacity:0;transform:translateY(10px)}
+
+  h1,h2{font-family:var(--mano);font-weight:700;color:var(--rosa-fuerte);margin:0 0 14px;line-height:1.05}
+  h1{font-size:clamp(3.4rem,16vw,6rem)}
+  h2{font-size:clamp(2.4rem,10vw,3.6rem)}
+  .texto{font-size:clamp(1.25rem,4.5vw,1.55rem);line-height:1.55;margin:0 auto 26px;max-width:28em}
+
+  /* Sticker: PNG transparente con borde blanco tipo calcomanía */
+  .borde{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 8px rgba(120,60,110,.3))}
+  .sinborde{filter:drop-shadow(0 6px 8px rgba(120,60,110,.3))}
+  .sticker{display:block;margin:0 auto 18px;width:min(58vw,var(--w,210px));height:auto;transform:rotate(var(--rot,-4deg))}
+
+  /* Stickers extra (alrededor de la tarjeta) */
+  .capa{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;transition:opacity .45s ease}
+  .capa.arriba{z-index:3}
+  .capa.sale{opacity:0}
+  .pega{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%)}
+  .adorno{display:block;width:100%;height:auto;transform:rotate(var(--rot,0deg))}
+  .a-flota{animation:s-flota 5s ease-in-out infinite}
+  .a-late{animation:s-late 1.6s ease-in-out infinite}
+  .a-balanceo{animation:s-balanceo 3s ease-in-out infinite}
+  @keyframes s-flota{50%{transform:translateY(-12px) rotate(var(--rot,0deg))}}
+  @keyframes s-late{50%{transform:scale(1.1) rotate(var(--rot,0deg))}}
+  @keyframes s-balanceo{0%,100%{transform:rotate(calc(var(--rot,0deg) - 6deg))}50%{transform:rotate(calc(var(--rot,0deg) + 6deg))}}
+  @media (max-width:700px){
+    .pega{left:var(--mx,var(--x));top:var(--my,var(--y));width:var(--mw,min(var(--w),30vw))}
+    .pega.nomovil{display:none}
+  }
+
+  .musica{margin:0 0 24px}
+  .musica iframe{display:block;width:100%;border:0;border-radius:14px}
+
+  .boton{background:var(--rosa);color:#4a1030;font-weight:700;font-size:1.3rem;padding:13px 36px;border-radius:999px;box-shadow:0 6px 18px rgba(255,158,199,.7);transition:transform .15s}
+  .boton:active{transform:scale(.96)}
+  .boton[disabled],.sec[disabled]{opacity:.5;cursor:default}
+  .sec{background:#fff;color:var(--rosa-fuerte);border:2px solid var(--rosa);font-weight:600;font-size:1.25rem;padding:11px 32px;border-radius:999px}
+  .atras{background:none;color:var(--rosa-fuerte);font-size:1.1rem;padding:12px;opacity:.8}
+  button:focus-visible,textarea:focus-visible{outline:3px solid var(--rosa-fuerte);outline-offset:3px}
+  .fila{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .puntos{display:flex;gap:8px;justify-content:center;margin-top:18px}
+  .puntos i{width:8px;height:8px;border-radius:50%;background:rgba(214,69,127,.2)}
+  .puntos i.act{background:var(--rosa-fuerte)}
+
+  .extra{margin-top:6px}
+  .extra label{display:block;font-size:1.3rem;margin-bottom:10px}
+  .extra textarea{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border:2px solid var(--rosa);border-radius:16px;background:#fff;color:var(--texto);font-size:1.15rem;line-height:1.4;margin-bottom:14px}
+
+  #mute{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid var(--rosa);font-size:20px;display:none}
+  #mute.ver{display:block}
+
+  @media (prefers-reduced-motion:reduce){#pagina,#lluvia,.capa{transition:none}#deco span,.adorno{animation:none}}
+</style>
+</head>
+<body>
+<div id="fondo"></div>
+<div id="deco" aria-hidden="true">
+  <span style="left:6%;top:10%">🌸</span><span style="left:84%;top:8%;animation-delay:-2s">✨</span>
+  <span style="left:90%;top:46%;animation-delay:-4s">🦋</span><span style="left:4%;top:52%;animation-delay:-1s">💗</span>
+  <span style="left:12%;top:86%;animation-delay:-3s">🌷</span><span style="left:80%;top:88%;animation-delay:-5s">☁️</span>
+</div>
+<canvas id="lluvia" aria-hidden="true"></canvas>
+<div id="capa" class="capa" aria-hidden="true"></div>
+<button id="mute" aria-label="Silenciar o activar música">🔊</button>
+<div id="escena"><div id="pagina"></div></div>
+<div id="capaArriba" class="capa arriba" aria-hidden="true"></div>
+
+<script>
+/* ================= EDITA AQUÍ ================= */
+const WEBHOOK = "https://discord.com/api/webhooks/1553891938023772319/W-Iu0uIPU8Mn_tvdlDH0AGu1WIvi68l_0Xfk8G8JifI_9LhCKPqU_xmVwofI740x0u9J";
+
+// Playlist de Spotify (el "src" del código de insertar)
+const PLAYLIST = "https://open.spotify.com/embed/playlist/7aWm5oDmGTSpRVvqx0L4WP?utm_source=generator&si=04a44c7791f84c97";
+
+/* Cada página tiene un "id". Con ese id se buscan solos:
+     audio/ID.mp3      (suena en bucle en esa página)
+     stickers/ID.png   (el sticker de esa página)
+   Si un sticker no existe, no se muestra. Si un mp3 no existe, sigue sonando la última música.
+   Opciones de audio por página:
+     sinAudio: true  -> esa página no tiene audio propio: sigue la última música (o holabelen si aún no ha sonado nada)
+     silencio: true  -> esa página se queda en silencio (útil para escuchar la playlist de Spotify) */
+const PAGINAS = [
+  { id: "holabelen", titulo: "Hola, Belén", texto: "Hay algo que quiero contarte. Tómate un momento, son unas pocas páginas.", boton: "Empezar" },
+  { id: "desdequenosconocimos", titulo: "Desde que nos conocimos", texto: "No eh parado de pensar en ti eres lo mejor que me ha pasado este 2026, cada mañana que me despierto pienso en ti hasta el anocheser eres mi razón para seguir yendo a clases aunque me sienta mal" },
+  { id: "quemegustadeti", titulo: "Lo que me gusta de ti y Siento por ti",
+    principal: { w: 210, rot: -4 },   // sticker de arriba: ancho, giro y borde (borde:false lo quita). Usa principal:false para ocultarlo
+    extras: [
+      { archivo: "quemegustadeti-1", x: 22, y: 45, w: 190, rot: -8, anim: "flota",    movil: false },
+      { archivo: "quemegustadeti-2", x: 80, y: 50, w: 190, rot: 8,  anim: "balanceo", movil: false },
+      { archivo: "quemegustadeti-3", x: 8,  y: 82, w: 140, rot: -6,                    movil: { x: 14, y: 95, w: 70 } },
+      { archivo: "quemegustadeti-4", x: 87, y: 86, w: 150, rot: 6,  anim: "late",     movil: { x: 86, y: 95, w: 70 } }
+    ],
+    texto: "Mira, sé que soy malo expresándome 🥀, pero son cositas que me gustaría 🩷. Sé que es raro y tal vez no entiendas lo que intento expresarte. Bueno, me gustas. No hay algo en específico que me guste de ti; me gusta todo, me gusta tu forma de pensar, ser cada vez que te sonrojas, cada vez que te trabas, cada vez que actúas como si algo te molestara y luego te sonrojaras. Eso me gusta de ti, me gusta todo, me gusta cada mínimo detalle tuyo; para mí eres perfecta sin cambiar nada o cuando cambias algo, y eso es lo que me mata, no poder expresarme correctamente. ♥️" },
+  { id: "quemegustadeti2", titulo: "Lo que me gusta de ti y Siento por ti (Parte 2)", texto: "Tambien por que tienes buenos gustos, porque me gusta tu forma de pensar, tu forma de ver a las personas, tu forma unica de ser, tu humor ♥️" },
+  { id: "eresespecialporque", titulo: "Eres especial porque", texto: "Siento que me comprendes, tenemos los mismos gustos, eres como si fueras mi mejor amiga, mi mayor debilidad, eres como la madera antes que el diamante (espero la captes 😭🤞), eres mi 5201314, eres mi mayor rival, mi mayor inspiración a cambiar como soy para un bien 🩷" },
+  { id: "noteolvidoporque", titulo: "No te olvido porque", texto: "Siempre me la paso pensando en ti, de día, tarde, noche, y simplemente no te puedo borrar de mi mente; aun más, por lo que haga, es inútil ver cómo cada esfuerzo por tener 5 minutos de soledad mental no se concluye, ya que tú quedaste tanto en mi corazón como en mi mente. ♥️✌️" },
+  { id: "playlist", titulo: "Hice algo para ti", texto: "Una playlist con canciones que me recuerdan a ti. Dale play y escúchala un ratito. 🩷", playlist: true, silencio: true },
+  { id: "poreso", titulo: "Por eso", texto: "que siento por ti cada día se vuelve más especial, y la verdad, no quiero seguir guardándomelo.", lluvia: true }   // la lluvia de "TE AMO" empieza aquí
+];
+
+const PREGUNTA = { id: "quieresserminovia", titulo: "¿Quieres ser mi novia?", si: "Sí", no: "No" };  // al responder suenan si.mp3 o no.mp3
+
+/* ---------- STICKERS EXTRA (posiciones) ----------
+   Cada sticker extra se pone así:
+   { archivo:"nombre", x:10, y:40, w:160, rot:-8, anim:"flota", encima:false, borde:true,
+     movil:{ x:12, y:8, w:90 } }
+   - archivo: nombre del archivo en stickers/ SIN extensión (puede ser png, gif o webp)
+   - x, y:    posición en % de la pantalla (x: 0 = izquierda, 100 = derecha / y: 0 = arriba, 100 = abajo)
+   - w:       ancho en píxeles
+   - rot:     giro en grados (negativo = izquierda)
+   - anim:    "flota", "late" o "balanceo" (opcional)
+   - encima:  true para que quede por encima de la tarjeta (por defecto va detrás)
+   - borde:   false para quitar el contorno blanco (útil en GIF con fondo)
+   - movil:   posición/tamaño distintos en celular; pon  movil:false  para ocultarlo en celular
+   Si el archivo no existe, no pasa nada: no se muestra. */
+const STICKERS_FIJOS = [      // salen en TODAS las páginas
+  // { archivo: "corazon", x: 92, y: 92, w: 90, rot: 10, anim: "late", movil: { x: 88, y: 94, w: 60 } }
+];
+
+const PORTADA = { titulo: "Tienes un mensaje", boton: "Abrir 💌" };
+
+// Extras y sticker principal cuando responde (opcional)
+const SI_EXTRAS = [], NO_EXTRAS = [];
+const SI_PRINCIPAL = {}, NO_PRINCIPAL = {};
+
+const RESPUESTA_SI = "Te amo mucho mi amor 🩷";
+const RESPUESTA_NO = "Bueno gracias por compartir y hacerme tan feliz el tiempo que te he conocido 🩷";
+
+const EXTRA_TITULO = "¿Quieres decirme algo más?";
+const EXTRA_PLACEHOLDER = "Escribe aquí lo que quieras...";
+const EXTRA_ENVIAR = "Enviar mensaje";
+const EXTRA_OMITIR = "Así está bien";
+const EXTRA_ENVIADO = "Gracias por escribirme ♥️";
+const EXTRA_FIN = "Gracias ♥️";
+/* ============================================== */
+
+const cont = document.getElementById('pagina');
+let respondio = false, miRespuesta = null;
+
+/* ---------- Audio (un solo reproductor, en bucle) ---------- */
+const audio = new Audio();
+audio.loop = true; audio.preload = 'auto';
+let audioActual = null, ultimo = null, turno = 0;
+const CONTINUAR = 'continuar';   // página sin audio propio: sigue la última música
+
+audio.addEventListener('playing', () => { if (audioActual) ultimo = audioActual; });   // recuerda la última que sonó
+
+// Revisa que el mp3 exista antes de cambiar de canción
+function existe(id){
+  return new Promise(res => {
+    const t = new Audio(); t.preload = 'metadata';
+    t.onloadedmetadata = () => res(true);
+    t.onerror = () => res(false);
+    t.src = 'audio/' + id + '.mp3';
+    setTimeout(() => res(true), 6000);   // si tarda mucho (internet lento), se intenta igual
+  });
+}
+function reproducir(id){
+  if (audioActual === id) { if (audio.paused) { const q = audio.play(); if (q && q.catch) q.catch(() => {}); } return; }
+  audioActual = id;
+  audio.src = 'audio/' + id + '.mp3';
+  audio.volume = 0;
+  const q = audio.play();
+  if (q && q.catch) q.catch(() => {});
+  let v = 0;
+  const f = setInterval(() => { v = Math.min(1, v + 0.1); audio.volume = v; if (v >= 1) clearInterval(f); }, 100);
+}
+// sonar(id)        -> música de esa página; si el mp3 no existe, sigue la última música
+// sonar(CONTINUAR) -> página sin audio: sigue la última música (o holabelen si aún no ha sonado ninguna)
+// sonar(null)      -> silencio
+async function sonar(id){
+  const mi = ++turno;
+  if (!id) { audio.pause(); audioActual = null; return; }
+  if (id !== CONTINUAR && audioActual !== id) {
+    const ok = await existe(id);
+    if (mi !== turno) return;          // ya cambió de página
+    if (ok) { reproducir(id); return; }
+  }
+  if (id === CONTINUAR || audioActual !== id) reproducir(ultimo || 'holabelen');
+  else if (audio.paused) reproducir(id);
+}
+const bMute = document.getElementById('mute');
+bMute.onclick = () => { audio.muted = !audio.muted; bMute.textContent = audio.muted ? '🔇' : '🔊'; };
+
+/* ---------- Ayudas ---------- */
+function imagen(id){
+  const exts = ['png', 'gif', 'webp'];   // prueba en este orden hasta encontrar el archivo
+  let k = 0;
+  const img = new Image(); img.alt = '';
+  img.onerror = () => { k++; if (k < exts.length) img.src = 'stickers/' + id + '.' + exts[k]; else img.remove(); };
+  img.src = 'stickers/' + id + '.' + exts[0];
+  return img;
+}
+// Sticker principal (el de arriba de la tarjeta). o = { w, rot, borde } o false para ocultarlo
+function sticker(id, o){
+  if (o === false) return document.createDocumentFragment();
+  o = o || {};
+  const img = imagen(id);
+  img.className = 'sticker ' + (o.borde === false ? 'sinborde' : 'borde');
+  if (o.w) img.style.setProperty('--w', o.w + 'px');
+  img.style.setProperty('--rot', (o.rot ?? -4) + 'deg');
+  return img;
+}
+// Stickers extra alrededor de la tarjeta (los fijos + los de la página)
+const capaAbajo = document.getElementById('capa'), capaArriba = document.getElementById('capaArriba');
+function pintarCapa(lista){
+  capaAbajo.innerHTML = ''; capaArriba.innerHTML = '';
+  [...STICKERS_FIJOS, ...(lista || [])].forEach(s => {
+    const w = el('div', 'pega');
+    w.style.setProperty('--x', (s.x ?? 50) + '%');
+    w.style.setProperty('--y', (s.y ?? 50) + '%');
+    w.style.setProperty('--w', (s.w || 150) + 'px');
+    if (s.movil === false) w.classList.add('nomovil');
+    else if (s.movil) {
+      if (s.movil.x != null) w.style.setProperty('--mx', s.movil.x + '%');
+      if (s.movil.y != null) w.style.setProperty('--my', s.movil.y + '%');
+      if (s.movil.w != null) w.style.setProperty('--mw', s.movil.w + 'px');
+    }
+    const img = imagen(s.archivo);
+    img.className = 'adorno ' + (s.borde === false ? 'sinborde' : 'borde') + (s.anim ? ' a-' + s.anim : '');
+    img.style.setProperty('--rot', (s.rot || 0) + 'deg');
+    w.appendChild(img);
+    (s.encima ? capaArriba : capaAbajo).appendChild(w);
+  });
+}
+function el(tag, clase, texto){
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function puntos(i){
+  const total = PAGINAS.length + 1, pts = el('div', 'puntos');
+  for (let k = 0; k < total; k++) { const d = document.createElement('i'); if (k === i) d.className = 'act'; pts.appendChild(d); }
+  return pts;
+}
+function transicion(fn, animar = true){
+  if (!animar) { fn(); return; }
+  const capas = [cont, capaAbajo, capaArriba];
+  capas.forEach(c => c.classList.add('sale'));
+  setTimeout(() => { fn(); capas.forEach(c => c.classList.remove('sale')); window.scrollTo(0, 0); }, 450);
+}
+
+/* ---------- Páginas ---------- */
+function portada(){
+  cont.innerHTML = '';
+  cont.append(el('h2', '', PORTADA.titulo));
+  const f = el('div', 'fila'), b = el('button', 'boton', PORTADA.boton);
+  b.onclick = () => { bMute.classList.add('ver'); mostrar(0); };   // este toque permite que suene la música
+  f.appendChild(b); cont.appendChild(f);
+}
+
+function mostrar(i, animar = true){
+  transicion(() => {
+    cont.innerHTML = '';
+    if (i < PAGINAS.length) {
+      const p = PAGINAS[i];
+      cont.appendChild(sticker(p.id, p.principal));
+      pintarCapa(p.extras);
+      cont.appendChild(el(i === 0 ? 'h1' : 'h2', '', p.titulo));
+      cont.appendChild(el('p', 'texto', p.texto));
+      if (p.playlist) {
+        const m = el('div', 'musica'), f = document.createElement('iframe');
+        f.src = PLAYLIST; f.height = 352; f.loading = 'lazy'; f.title = 'Playlist de Spotify';
+        f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        m.appendChild(f); cont.appendChild(m);
+      }
+      const fila = el('div', 'fila'), sig = el('button', 'boton', p.boton || 'Siguiente');
+      sig.onclick = () => ir(i + 1);
+      fila.appendChild(sig); cont.appendChild(fila);
+      if (i > 0) { const at = el('button', 'atras', 'Atrás'); at.onclick = () => ir(i - 1); cont.appendChild(at); }
+      sonar(p.silencio ? null : (p.sinAudio ? CONTINUAR : p.id));
+      if (p.lluvia) iniciarLluvia();
+    } else {
+      cont.appendChild(sticker(PREGUNTA.id, PREGUNTA.principal));
+      pintarCapa(PREGUNTA.extras);
+      cont.appendChild(el('h2', '', PREGUNTA.titulo));
+      const fila = el('div', 'fila');
+      const bSi = el('button', 'boton', PREGUNTA.si), bNo = el('button', 'sec', PREGUNTA.no);
+      bSi.onclick = () => responder(true);
+      bNo.onclick = () => responder(false);
+      fila.append(bSi, bNo); cont.appendChild(fila);
+      sonar(PREGUNTA.id);
+      iniciarLluvia();
+    }
+    cont.appendChild(puntos(i));
+  }, animar);
+}
+function ir(i){ if (!respondio) mostrar(i); }
+
+/* ---------- Respuesta + mensaje extra ---------- */
+function responder(esSi){
+  if (respondio) return;
+  respondio = true; miRespuesta = esSi;
+  cont.querySelectorAll('button').forEach(b => b.disabled = true);
+  const hora = new Date().toLocaleString('es-MX');
+  enviarDiscord(esSi ? `💖 **Belén respondió que SÍ** 💖\n${hora}` : `💔 **Belén respondió que NO**\n${hora}`);
+
+  transicion(() => {
+    cont.innerHTML = '';
+    const id = esSi ? 'si' : 'no';
+    cont.appendChild(sticker(esSi ? 'sinovia' : 'nonovia', esSi ? SI_PRINCIPAL : NO_PRINCIPAL));   // stickers/sinovia.png o stickers/nonovia.png
+    pintarCapa(esSi ? SI_EXTRAS : NO_EXTRAS);
+    cont.appendChild(el('p', 'texto', esSi ? RESPUESTA_SI : RESPUESTA_NO));
+    sonar(id);
+
+    const ex = el('div', 'extra');
+    ex.appendChild(el('label', '', EXTRA_TITULO));
+    const ta = document.createElement('textarea');
+    ta.placeholder = EXTRA_PLACEHOLDER; ta.maxLength = 1000; ta.rows = 4;
+    ex.appendChild(ta);
+    const fila = el('div', 'fila');
+    const env = el('button', 'boton', EXTRA_ENVIAR), omit = el('button', 'sec', EXTRA_OMITIR);
+    env.onclick = () => {
+      const msg = ta.value.trim();
+      if (!msg) { ta.focus(); return; }
+      env.disabled = omit.disabled = true;
+      enviarDiscord(`💬 **Mensaje extra de Belén** (respondió ${esSi ? 'SÍ' : 'NO'}):\n${msg}`);
+      fin(EXTRA_ENVIADO);
+    };
+    omit.onclick = () => fin(EXTRA_FIN);
+    fila.append(env, omit); ex.appendChild(fila);
+    cont.appendChild(ex);
+  });
+}
+function fin(texto){
+  transicion(() => {
+    cont.innerHTML = '';
+    cont.appendChild(sticker(miRespuesta ? 'sinovia' : 'nonovia', miRespuesta ? SI_PRINCIPAL : NO_PRINCIPAL));
+    cont.appendChild(el('p', 'texto', texto));
+  });
+}
+async function enviarDiscord(contenido){
+  const cuerpo = JSON.stringify({ username: "Carta para Belén", content: contenido.slice(0, 1900), allowed_mentions: { parse: [] } });
+  for (let intento = 0; intento < 2; intento++) {
+    try {
+      const r = await fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: cuerpo });
+      if (r.ok) return;
+    } catch (e) { console.error("Discord:", e); }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+}
+
+/* ---------- Lluvia de TE AMO (aparece más adelante) ---------- */
+const cv = document.getElementById('lluvia'), ctx = cv.getContext('2d');
+const frase = "TE AMO", fs = 16;
+let drops = [], lluviaActiva = false;
+function medir(){
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drops = Array.from({ length: Math.floor(innerWidth / fs) }, () => Math.floor(Math.random() * -40));
+}
+function dibujar(){
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = "rgba(0,0,0,0.15)";
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = "rgba(240,110,165,0.6)";
+  ctx.font = fs + "px Arial";
+  for (let i = 0; i < drops.length; i++) {
+    ctx.fillText(frase, i * fs, drops[i] * fs);
+    if (drops[i] * fs > innerHeight && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+function iniciarLluvia(){
+  if (lluviaActiva) return;
+  lluviaActiva = true;
+  medir(); addEventListener('resize', medir);
+  cv.classList.add('on');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let k = 0; k < 60; k++) dibujar(); }
+  else setInterval(dibujar, 100);
+}
+
+portada();
+</script>
+</body>
+</html>
