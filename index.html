@@ -75,8 +75,12 @@
   .extra label{display:block;font-size:1.3rem;margin-bottom:10px}
   .extra textarea{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border:2px solid var(--rosa);border-radius:16px;background:#fff;color:var(--texto);font-size:1.15rem;line-height:1.4;margin-bottom:14px}
 
-  #mute{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid var(--rosa);font-size:20px;display:none}
-  #mute.ver{display:block}
+  #sonido{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top));right:12px;display:none;align-items:center;gap:6px;background:rgba(255,255,255,.88);border:2px solid var(--rosa);border-radius:999px;padding:3px 14px 3px 4px;backdrop-filter:blur(4px)}
+  #sonido.ver{display:flex}
+  #sonido.sinvol #vol{display:none}
+  #sonido.sinvol{padding-right:4px}
+  #mute{width:36px;height:36px;border-radius:50%;background:none;font-size:20px;padding:0}
+  #vol{width:88px;height:28px;margin:0;accent-color:var(--rosa-fuerte);cursor:pointer}
 
   @media (prefers-reduced-motion:reduce){#pagina,#lluvia,.capa{transition:none}#deco span,.adorno{animation:none}}
 </style>
@@ -90,7 +94,7 @@
 </div>
 <canvas id="lluvia" aria-hidden="true"></canvas>
 <div id="capa" class="capa" aria-hidden="true"></div>
-<button id="mute" aria-label="Silenciar o activar música">🔊</button>
+<div id="sonido"><button id="mute" aria-label="Silenciar o activar música">🔊</button><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volumen"></div>
 <div id="escena"><div id="pagina"></div></div>
 <div id="capaArriba" class="capa arriba" aria-hidden="true"></div>
 
@@ -166,11 +170,43 @@ const EXTRA_FIN = "Gracias ♥️";
 const cont = document.getElementById('pagina');
 let respondio = false, miRespuesta = null;
 
-/* ---------- Audio (un solo reproductor, en bucle) ---------- */
+/* ---------- Audio (un solo reproductor, en bucle, con fundidos y volumen) ---------- */
 const audio = new Audio();
 audio.loop = true; audio.preload = 'auto';
-let audioActual = null, ultimo = null, turno = 0;
+let audioActual = null, ultimo = null, turno = 0, cambio = 0;
 const CONTINUAR = 'continuar';   // página sin audio propio: sigue la última música
+const FADE_ENTRA = 1500, FADE_SALE = 800;   // duración (ms) del fundido al entrar y al salir de una canción
+
+// Volumen: casi todos los navegadores lo controlan con audio.volume. iPhone/iPad lo ignoran;
+// ahí se usa Web Audio, pero solo si la página está publicada en internet (http/https).
+let volMaestro = 0.8, nivel = 0, timer = null, gain = null;
+const prueba = new Audio(); prueba.volume = 0.5;
+let puedeVolumen = prueba.volume === 0.5;
+function iniciarWebAudio(){
+  if (puedeVolumen || gain || !/^https?:$/.test(location.protocol)) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const acx = new AC();
+    gain = acx.createGain();
+    acx.createMediaElementSource(audio).connect(gain);
+    gain.connect(acx.destination);
+    acx.resume(); puedeVolumen = true;
+  } catch (e) { console.error('Web Audio:', e); }
+}
+function aplicar(){
+  const v = Math.max(0, Math.min(1, nivel * volMaestro));
+  if (gain) gain.gain.value = v; else if (puedeVolumen) audio.volume = v;
+}
+function fade(a, b, ms, fin){          // sube o baja el volumen suavemente
+  clearInterval(timer);
+  if (!puedeVolumen || ms <= 0) { nivel = b; aplicar(); if (fin) fin(); return; }
+  const t0 = performance.now();
+  timer = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k);
+    nivel = a + (b - a) * e; aplicar();
+    if (k >= 1) { clearInterval(timer); if (fin) fin(); }
+  }, 40);
+}
 
 audio.addEventListener('playing', () => { if (audioActual) ultimo = audioActual; });   // recuerda la última que sonó
 
@@ -184,22 +220,34 @@ function existe(id){
     setTimeout(() => res(true), 6000);   // si tarda mucho (internet lento), se intenta igual
   });
 }
+function cambiar(id){                  // baja la canción actual, cambia y sube la nueva
+  const tk = ++cambio;
+  const empezar = () => {
+    if (tk !== cambio) return;
+    audioActual = id;
+    audio.src = 'audio/' + id + '.mp3';
+    nivel = 0; aplicar();
+    const q = audio.play(); if (q && q.catch) q.catch(() => {});
+    fade(0, 1, FADE_ENTRA);
+  };
+  if (audioActual && !audio.paused && puedeVolumen) fade(nivel, 0, FADE_SALE, empezar);
+  else empezar();
+}
 function reproducir(id){
-  if (audioActual === id) { if (audio.paused) { const q = audio.play(); if (q && q.catch) q.catch(() => {}); } return; }
-  audioActual = id;
-  audio.src = 'audio/' + id + '.mp3';
-  audio.volume = 0;
-  const q = audio.play();
-  if (q && q.catch) q.catch(() => {});
-  let v = 0;
-  const f = setInterval(() => { v = Math.min(1, v + 0.1); audio.volume = v; if (v >= 1) clearInterval(f); }, 100);
+  if (audioActual === id) {            // ya es la actual: solo asegurar que suene
+    cambio++;
+    if (audio.paused) { const q = audio.play(); if (q && q.catch) q.catch(() => {}); }
+    fade(nivel, 1, FADE_ENTRA);
+    return;
+  }
+  cambiar(id);
 }
 // sonar(id)        -> música de esa página; si el mp3 no existe, sigue la última música
 // sonar(CONTINUAR) -> página sin audio: sigue la última música (o holabelen si aún no ha sonado ninguna)
-// sonar(null)      -> silencio
+// sonar(null)      -> silencio (con fundido)
 async function sonar(id){
   const mi = ++turno;
-  if (!id) { audio.pause(); audioActual = null; return; }
+  if (!id) { cambio++; audioActual = null; fade(nivel, 0, FADE_SALE, () => audio.pause()); return; }
   if (id !== CONTINUAR && audioActual !== id) {
     const ok = await existe(id);
     if (mi !== turno) return;          // ya cambió de página
@@ -208,8 +256,13 @@ async function sonar(id){
   if (id === CONTINUAR || audioActual !== id) reproducir(ultimo || 'holabelen');
   else if (audio.paused) reproducir(id);
 }
-const bMute = document.getElementById('mute');
-bMute.onclick = () => { audio.muted = !audio.muted; bMute.textContent = audio.muted ? '🔇' : '🔊'; };
+
+/* Controles de sonido: silenciar y barra de volumen */
+const sonido = document.getElementById('sonido'), bMute = document.getElementById('mute'), vol = document.getElementById('vol');
+function icono(){ bMute.textContent = (audio.muted || volMaestro === 0) ? '🔇' : (volMaestro < 0.4 ? '🔈' : '🔊'); }
+bMute.onclick = () => { audio.muted = !audio.muted; icono(); };
+vol.oninput = () => { volMaestro = vol.value / 100; if (audio.muted && volMaestro > 0) audio.muted = false; aplicar(); icono(); };
+function mostrarControles(){ iniciarWebAudio(); sonido.classList.toggle('sinvol', !puedeVolumen); sonido.classList.add('ver'); icono(); }
 
 /* ---------- Ayudas ---------- */
 function imagen(id){
@@ -275,7 +328,7 @@ function portada(){
   cont.innerHTML = '';
   cont.append(el('h2', '', PORTADA.titulo));
   const f = el('div', 'fila'), b = el('button', 'boton', PORTADA.boton);
-  b.onclick = () => { bMute.classList.add('ver'); mostrar(0); };   // este toque permite que suene la música
+  b.onclick = () => { mostrarControles(); mostrar(0); };   // este toque permite que suene la música
   f.appendChild(b); cont.appendChild(f);
 }
 
