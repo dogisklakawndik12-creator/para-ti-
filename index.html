@@ -65,6 +65,7 @@
   .boton[disabled],.sec[disabled]{opacity:.5;cursor:default}
   .sec{background:#fff;color:var(--rosa-fuerte);border:2px solid var(--rosa);font-weight:600;font-size:1.25rem;padding:11px 32px;border-radius:999px}
   .atras{background:none;color:var(--rosa-fuerte);font-size:1.1rem;padding:12px;opacity:.8}
+  .pie{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px}
   button:focus-visible,textarea:focus-visible{outline:3px solid var(--rosa-fuerte);outline-offset:3px}
   .fila{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
   .puntos{display:flex;gap:8px;justify-content:center;margin-top:18px}
@@ -149,6 +150,8 @@ const PREGUNTA = { id: "quieresserminovia", titulo: "¿Quieres ser mi novia?", s
 const STICKERS_FIJOS = [      // salen en TODAS las páginas
   // { archivo: "corazon", x: 92, y: 92, w: 90, rot: 10, anim: "late", movil: { x: 88, y: 94, w: 60 } }
 ];
+
+const INICIO_TEXTO = "Volver al inicio";   // texto del botón que regresa a la primera página
 
 const PORTADA = { titulo: "Tienes un mensaje", boton: "Abrir 💌" };
 
@@ -350,7 +353,12 @@ function mostrar(i, animar = true){
       const fila = el('div', 'fila'), sig = el('button', 'boton', p.boton || 'Siguiente');
       sig.onclick = () => ir(i + 1);
       fila.appendChild(sig); cont.appendChild(fila);
-      if (i > 0) { const at = el('button', 'atras', 'Atrás'); at.onclick = () => ir(i - 1); cont.appendChild(at); }
+      if (i > 0) {
+        const pie = el('div', 'pie');
+        const at = el('button', 'atras', 'Atrás'); at.onclick = () => ir(i - 1);
+        const ini = el('button', 'atras', INICIO_TEXTO); ini.onclick = () => ir(0);
+        pie.append(at, ini); cont.appendChild(pie);
+      }
       sonar(p.silencio ? null : (p.sinAudio ? CONTINUAR : p.id));
       if (p.lluvia) iniciarLluvia();
     } else {
@@ -362,6 +370,8 @@ function mostrar(i, animar = true){
       bSi.onclick = () => responder(true);
       bNo.onclick = () => responder(false);
       fila.append(bSi, bNo); cont.appendChild(fila);
+      const pie = el('div', 'pie'), ini = el('button', 'atras', INICIO_TEXTO);
+      ini.onclick = () => ir(0); pie.appendChild(ini); cont.appendChild(pie);
       sonar(PREGUNTA.id);
       iniciarLluvia();
     }
